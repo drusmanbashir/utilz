@@ -9,6 +9,9 @@ Sources under secrets_dir():
 
 Legacy LANGCHAIN_* aliases are set at load for old notebooks only.
 Existing environment variables win (setdefault).
+
+`load_secret(name)` reads one entry of `secrets.env` (`$AGENT_SECRETS_FILE` override;
+on HPC `$FRAN_CONF/secrets.env`) and raises naming the variable when absent.
 """
 
 from __future__ import annotations
@@ -63,6 +66,30 @@ def read_env(path: Path) -> dict[str, str]:  #AI
         name = name.removeprefix("export ").strip()
         values[name] = value.strip().strip('"').strip("'")
     return values
+
+
+def secrets_file() -> Path:  #AI
+    """`$AGENT_SECRETS_FILE`, else Sinclair `secrets.env`, else `$FRAN_CONF/secrets.env` (HPC)."""
+    override = os.environ.get("AGENT_SECRETS_FILE")
+    if override:
+        return Path(override)
+    sinclair = Path("/s/agent_rw/secrets/secrets.env")
+    if sinclair.is_file():
+        return sinclair
+    return Path(os.environ["FRAN_CONF"]) / "secrets.env"
+
+
+def load_secret(name: str) -> str:  #AI
+    """Value of one secret: environment first, then `secrets_file()`. Raises naming the variable."""
+    if os.environ.get(name):
+        return os.environ[name]
+    path = secrets_file()
+    if not path.is_file():
+        raise RuntimeError(f"{name} is not set in the environment and secrets file {path} does not exist")
+    value = read_env(path).get(name)
+    if not value:
+        raise RuntimeError(f"{name} is not set in the environment or in {path}")
+    return value
 
 
 def apply_langsmith_defaults(environ: dict[str, str] | None = None) -> None:  #AI
