@@ -6,11 +6,10 @@ import torch
 import SimpleITK as sitk
 from utilz.helpers import abs_list
 import torch.nn.functional as F
-import ipdb
 
 from utilz.stringz import cleanup_fname, save_np
 
-tr = ipdb.set_trace
+from utilz.debug import tr
 
 
 def margin_mm_to_vox(margin_mm, spacing):

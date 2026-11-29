@@ -12,11 +12,11 @@ from pathlib import Path
 from time import time
 from typing import Optional, Tuple, Union
 
-import ipdb
 import numpy as np
 import pandas as pd
-from ipdb.__main__ import get_ipython
 from tqdm.auto import tqdm
+
+from utilz.debug import ipython_shell
 
 from utilz.dictopts import *
 from utilz.fileio import is_img_file, load_dict, load_yaml, str_to_path
@@ -28,7 +28,7 @@ from utilz.stringz import (
     regex_matcher,
 )
 
-tr = ipdb.set_trace
+from utilz.debug import tr
 import gc
 
 CASEID_TAGS = ["case_id", "all", "desc", "date"]  # all means identical filename
@@ -50,13 +50,9 @@ def set_autoreload_ray():
     # print(gals.keys)
     import ray
 
-    if "get_ipython" in globals() and not any(
-        ["APPLAUNCHER_0_PATH" in os.environ, ray.is_initialized()]
-    ):
+    if not any(["APPLAUNCHER_0_PATH" in os.environ, ray.is_initialized()]):
         print("setting autoreload")
-        from IPython import get_ipython
-
-        ipython = get_ipython()
+        ipython = ipython_shell()
         if ipython:
             ipython.run_line_magic("load_ext", "autoreload")
             ipython.run_line_magic("autoreload", "2")
@@ -66,9 +62,7 @@ def set_autoreload():
     """Enable IPython autoreload in interactive sessions (skipped on APPLauncher)."""
     if "APPLAUNCHER_0_PATH" in os.environ:
         return
-    from IPython import get_ipython
-
-    ipython = get_ipython()
+    ipython = ipython_shell()
     if not ipython:
         return
     print("setting autoreload")
@@ -77,7 +71,7 @@ def set_autoreload():
 
 
 def in_ipython():
-    return get_ipython() is not None
+    return ipython_shell() is not None
 
 
 def is_close(a, b, eps=1e-5):
@@ -744,16 +738,8 @@ def make_channels(base_ch=16, depth=5):
 
 
 def is_notebook() -> bool:
-    try:
-        shell = get_ipython().__class__.__name__
-        if shell == "ZMQInteractiveShell":
-            return True  # Jupyter notebook or qtconsole
-        elif shell == "TerminalInteractiveShell":
-            return False  # Terminal running IPython
-        else:
-            return False  # Other type (?)
-    except NameError:
-        return False
+    shell = ipython_shell().__class__.__name__
+    return shell == "ZMQInteractiveShell"  # Jupyter notebook or qtconsole
 
 
 def write_file_or_not(output_filename, overwrite=True):

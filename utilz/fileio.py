@@ -10,7 +10,6 @@ import re
 from pathlib import Path
 from typing import Union
 
-import ipdb
 import numpy as np
 import pandas as pd
 import SimpleITK as sitk
@@ -21,7 +20,7 @@ from fastcore.basics import patch_to
 
 from utilz.stringz import get_extension, str_to_path
 
-tr = ipdb.set_trace
+from utilz.debug import tr
 
 
 

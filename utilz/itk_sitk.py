@@ -1,6 +1,5 @@
 from __future__ import annotations
-import ipdb
-tr = ipdb.set_trace
+from utilz.debug import tr
 
 import SimpleITK as sitk
 import torch
