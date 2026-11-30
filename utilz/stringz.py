@@ -130,7 +130,6 @@ def replace_extension(fname: str, new_ext: str):
 def strip_slicer_strings(fname: str):
     """Remove Slicer-specific suffix tokens and trailing index markers."""
     fname = re.sub(r"[-_]?label", "", fname, flags=re.IGNORECASE)
-    fname = re.sub(r"[-_]?test", "", fname, flags=re.IGNORECASE)
     fname = re.sub(r"[-_]?tissue", "", fname, flags=re.IGNORECASE)
     fname = re.sub(r"[-_]?segment.*$", "", fname, flags=re.IGNORECASE)
     fname = re.sub(r"[_-]?\\d+$", "", fname)
