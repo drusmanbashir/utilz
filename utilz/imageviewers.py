@@ -5,11 +5,19 @@ import numpy as np
 import SimpleITK as sitk
 import torch
 from IPython import get_ipython
+from IPython.core.interactiveshell import InteractiveShell
 from matplotlib.widgets import RangeSlider, Slider
+
+
+def _shell_runs_gui_loop(shell):
+    # A bare InteractiveShell (e.g. the nvim DAP sidecar inside a debuggee) has no
+    # event-loop integration: its enable_gui raises NotImplementedError.
+    return type(shell).enable_gui is not InteractiveShell.enable_gui
+
 
 def _select_matplotlib_backend():
     shell = get_ipython()
-    if shell is None:
+    if shell is None or not _shell_runs_gui_loop(shell):
         matplotlib.use("TkAgg")
     else:
         shell.enable_matplotlib(shell.pylab_gui_select or "tk")
@@ -394,7 +402,10 @@ def _figure_axes(n_images, figure_size):
 
 
 def _show_figure():
-    plt.show(block=False)
+    # Nothing pumps Tk events under a bare IPython shell, so a non-blocking window
+    # would freeze; block until the window is closed instead.
+    shell = get_ipython()
+    plt.show(block=shell is not None and not _shell_runs_gui_loop(shell))
 
 
 def view_sitk(img, mask, dtypes="im", data_types=None, **kwargs):
